@@ -1031,6 +1031,16 @@ class Tests(unittest.TestCase):
         self.assertRaises(_format.FileFormatError, self._read_bcif_raw,
                           d, {'_foo': h})
 
+        # String data must be present
+        d = make_bcif(data=b'\x00\x01', data_type=ihm.format_bcif._Uint8,
+                      offsets=b'\x00\x01\x03',
+                      offsets_type=ihm.format_bcif._Uint8)
+        enc = d['dataBlocks'][0]['categories'][0]['columns'][0]['data']
+        del enc['encoding'][0]['stringData']
+        h = GenericHandler()
+        self.assertRaises(_format.FileFormatError, self._read_bcif_raw,
+                          d, {'_foo': h})
+
         # Out-of-range indices return empty strings (3 offsets delimit
         # only 2 strings, so index 2 is out of range)
         for data, data_type in (

@@ -2800,6 +2800,10 @@ static bool decode_bcif_string_array(struct bcif_data *d,
     ihm_error_set(err, IHM_ERROR_FILE_FORMAT, "StringArray has no offsets");
     return false;
   }
+  if (!enc->string_data) {
+    ihm_error_set(err, IHM_ERROR_FILE_FORMAT, "StringArray has no stringData");
+    return false;
+  }
   /* Make sure offsets are in range */
   stringsz = strlen(enc->string_data);
   for (i = 0; i < enc->offsets.size; ++i) {
