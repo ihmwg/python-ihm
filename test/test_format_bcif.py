@@ -1016,6 +1016,14 @@ class Tests(unittest.TestCase):
         self.assertRaises(_format.FileFormatError, self._read_bcif_raw,
                           d, {'_foo': h})
 
+        # Offsets must be non-decreasing (no negative-length strings)
+        d = make_bcif(data=b'\x00\x01', data_type=ihm.format_bcif._Uint8,
+                      offsets=b'\x00\x03\x01',
+                      offsets_type=ihm.format_bcif._Uint8)
+        h = GenericHandler()
+        self.assertRaises(_format.FileFormatError, self._read_bcif_raw,
+                          d, {'_foo': h})
+
         # Offsets cannot be empty
         d = make_bcif(data=b'\x00\x01', data_type=ihm.format_bcif._Uint8,
                       offsets=b'', offsets_type=ihm.format_bcif._Uint8)

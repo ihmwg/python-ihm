@@ -2810,6 +2810,17 @@ static bool decode_bcif_string_array(struct bcif_data *d,
                     get_int_data(&enc->offsets, i), stringsz);
       return false;
     }
+    /* Offsets must be non-decreasing, otherwise we'd get strings with
+       negative length */
+    if (i > 0 && get_int_data(&enc->offsets, i)
+                 < get_int_data(&enc->offsets, i - 1)) {
+      ihm_error_set(err, IHM_ERROR_FILE_FORMAT,
+                    "StringArray offsets must be non-decreasing; "
+                    "offset %d (%d) is less than offset %d (%d)",
+                    (int)i, get_int_data(&enc->offsets, i), (int)(i - 1),
+                    get_int_data(&enc->offsets, i - 1));
+      return false;
+    }
   }
   /* Add nulls to string_data so we can point directly into it */
   stringsz = 0;
