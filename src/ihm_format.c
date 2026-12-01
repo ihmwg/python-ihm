@@ -2920,6 +2920,11 @@ static bool check_bcif_columns(struct ihm_reader *reader,
   struct bcif_column *col;
   /* Match columns to ihm_keywords; call back for any unknown */
   for (col = cat->first_column; col; col = col->next) {
+    /* Ignore any column with no name */
+    if (!col->name) {
+      col->keyword = NULL;
+      continue;
+    }
     col->keyword = (struct ihm_keyword *)ihm_mapping_lookup(
                                   ihm_cat->keyword_map, col->name);
     if (!col->keyword && reader->unknown_keyword_callback) {

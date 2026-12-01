@@ -715,6 +715,26 @@ class Tests(unittest.TestCase):
         h = GenericHandler()
         self.assertRaises(_format.FileFormatError, self._read_bcif_raw,
                           d, {'_foo': h})
+        # Columns with no name should be ignored (even if they have a
+        # different size to other columns), and not reported as unknown
+        named = {'name': 'bar',
+                 'data': {'data': b'\x00\x00\x00\x00',
+                          'encoding': [{'kind': 'ByteArray',
+                                        'type': ihm.format_bcif._Int32}]}}
+        unnamed = {'data': {'data': b'\x05\x06',
+                            'encoding': [{'kind': 'ByteArray',
+                                          'type': ihm.format_bcif._Uint8}]}}
+        for cols in ([named, unnamed], [unnamed, named], [unnamed]):
+            d = {'dataBlocks': [{'categories': [{'name': '_foo',
+                                                 'columns': cols}]}]}
+            h = GenericHandler()
+            unknown = []
+            r = ihm.format_bcif.BinaryCifReader(
+                _python_to_msgpack(d), {'_foo': h},
+                unknown_keyword_handler=lambda *args: unknown.append(args))
+            r.read_file()
+            self.assertEqual(h.data, [{'bar': '0'}] if named in cols else [])
+            self.assertEqual(unknown, [])
 
         # Skipped unknown key contains invalid data
         d = make_bcif({'name': 'bar',
