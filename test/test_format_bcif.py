@@ -1523,6 +1523,16 @@ class Tests(unittest.TestCase):
         self.assertRaises(_format.FileFormatError, self._read_bcif_raw,
                           d, {'_foo': h})
 
+        # Zero-length columns must also match the size of other columns
+        # (check both orders, since columns are processed in reverse order)
+        for data1, data2 in ((b'', struct.pack('2b', 8, 4)),
+                             (struct.pack('2b', 8, 4), b'')):
+            d = make_bcif(data1=data1, data2=data2,
+                          data_type=ihm.format_bcif._Int8)
+            h = GenericHandler()
+            self.assertRaises(_format.FileFormatError, self._read_bcif_raw,
+                              d, {'_foo': h})
+
     @unittest.skipIf(_format is None, "No C tokenizer")
     def test_read_error(self):
         """Test handling of errors from filelike read()"""

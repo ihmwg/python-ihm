@@ -3234,6 +3234,7 @@ static bool process_bcif_category(struct ihm_reader *reader,
 {
   struct bcif_column *col;
   size_t i, n_rows = 0;
+  bool have_n_rows = false;
   if (!ihm_cat) {
     if (reader->unknown_category_callback) {
       (*reader->unknown_category_callback)(
@@ -3250,8 +3251,9 @@ static bool process_bcif_category(struct ihm_reader *reader,
     /* Make buffer for value as a string; should be long enough to
        store any int or double */
     col->str = (char *)ihm_malloc(80);
-    if (n_rows == 0) {
+    if (!have_n_rows) {
       n_rows = col->data.size;
+      have_n_rows = true;
     } else if (col->data.size != n_rows) {
       ihm_error_set(err, IHM_ERROR_FILE_FORMAT,
                     "Column size mismatch %d != %d in category %s",
