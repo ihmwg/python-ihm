@@ -789,6 +789,22 @@ class Tests(unittest.TestCase):
         self._read_bcif_raw(d, {'_foo': h})
         self.assertEqual(h.data, [{'bar': '?'}])
 
+        # Mask must not be smaller than the data
+        d = make_bcif({'data': b'',
+                       'encoding': [{'kind': 'ByteArray',
+                                     'type': ihm.format_bcif._Uint8}]})
+        h = GenericHandler()
+        self.assertRaises(_format.FileFormatError, self._read_bcif_raw,
+                          d, {'_foo': h})
+
+        # Mask can be larger than the data; extra elements are ignored
+        d = make_bcif({'data': b'\x02\x00\x01',
+                       'encoding': [{'kind': 'ByteArray',
+                                     'type': ihm.format_bcif._Uint8}]})
+        h = GenericHandler()
+        self._read_bcif_raw(d, {'_foo': h})
+        self.assertEqual(h.data, [{'bar': '?'}])
+
         # Error trying to read mask map (or nil)
         d = make_bcif(BAD_MSGPACK_TYPE)
         h = GenericHandler()

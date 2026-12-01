@@ -2996,6 +2996,16 @@ static bool process_column_mask(struct bcif_column *col,
                   "Unsupported column mask data type %d", col->mask_data.type);
     return false;
   }
+
+  /* The column data should already have been decoded, so the mask should
+     be at least as large (any extra mask elements are ignored) */
+  if (col->mask_data.size < col->data.size) {
+    ihm_error_set(err, IHM_ERROR_FILE_FORMAT,
+                  "Column mask size (%lu) is smaller than data size (%lu) "
+                  "for keyword %s", (unsigned long)col->mask_data.size,
+                  (unsigned long)col->data.size, col->name);
+    return false;
+  }
   return true;
 }
 
