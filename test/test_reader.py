@@ -194,6 +194,30 @@ _struct.pdbx_details    "PDBX details"
                               'pdbx_descriptor': None,
                               'pdbx_model_type_details': None})
 
+    def test_entry_details_handler(self):
+        """Test EntryDetailsHandler"""
+        cif = """
+_pdbx_entry_details.entry_id                 eid
+_pdbx_entry_details.sequence_details         'Test sequence'
+_pdbx_entry_details.compound_details         ?
+_pdbx_entry_details.has_ligand_of_interest   N
+"""
+        for fh in cif_file_handles(cif):
+            s, = ihm.reader.read(fh)
+            self.assertEqual(s._entry_details,
+                             {'nonpolymer_details': None,
+                              'sequence_details': 'Test sequence',
+                              'compound_details': ihm.unknown,
+                              'source_details': None,
+                              'has_ligand_of_interest': 'N',
+                              'has_protein_modification': None})
+        # No details should be stored if the category is missing or empty
+        for cif in ("_struct.entry_id eid\n",
+                    "_pdbx_entry_details.entry_id eid\n"):
+            for fh in cif_file_handles(cif):
+                s, = ihm.reader.read(fh)
+                self.assertIsNone(s._entry_details)
+
     def test_multiple_systems(self):
         """Test multiple systems from data blocks"""
         cif = """

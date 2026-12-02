@@ -176,6 +176,28 @@ _struct.pdbx_structure_determination_methodology integrative
 _struct.title 'test model'
 """)
 
+    def test_entry_details_dumper(self):
+        """Test EntryDetailsDumper"""
+        system = ihm.System(id='foo')
+        dumper = ihm.dumper._EntryDetailsDumper()
+        # Category should not be written if not present on input
+        self.assertEqual(_get_dumper_output(dumper, system), '')
+
+        system._entry_details = {'sequence_details': 'first\nsecond',
+                                 'compound_details': ihm.unknown,
+                                 'source_details': None,
+                                 'has_ligand_of_interest': 'N'}
+        out = _get_dumper_output(dumper, system)
+        self.assertEqual(out, """_pdbx_entry_details.compound_details ?
+_pdbx_entry_details.entry_id foo
+_pdbx_entry_details.has_ligand_of_interest N
+_pdbx_entry_details.sequence_details
+;first
+second
+;
+_pdbx_entry_details.source_details .
+""")
+
     def test_comment_dumper(self):
         """Test CommentDumper"""
         system = ihm.System()

@@ -197,6 +197,10 @@ class System:
     # in the input file
     _struct_pdbx_details = None
 
+    # Used to preserve the pdbx_entry_details category if present
+    # in the input file
+    _entry_details = None
+
     def __init__(self, title=None, id='model', model_details=None,
                  databases=[]):
         self.id = id

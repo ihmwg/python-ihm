@@ -130,6 +130,15 @@ class _StructDumper(Dumper):
                      **(getattr(system, '_struct_pdbx_details', None) or {}))
 
 
+class _EntryDetailsDumper(Dumper):
+    def dump(self, system, writer):
+        # Only write this category if it was read from an input file
+        if not getattr(system, '_entry_details', None):
+            return
+        with writer.category("_pdbx_entry_details") as lp:
+            lp.write(entry_id=system.id, **system._entry_details)
+
+
 class _CommentDumper(Dumper):
     def dump(self, system, writer):
         for comment in system.comments:
@@ -4387,7 +4396,8 @@ class IHMVariant(Variant):
     """Used to select typical PDBx/IHM file output. See :func:`write`."""
     _dumpers = [
         _EntryDumper,  # must be first
-        _CollectionDumper, _StructDumper, _CommentDumper, _AuditConformDumper,
+        _CollectionDumper, _StructDumper, _EntryDetailsDumper,
+        _CommentDumper, _AuditConformDumper,
         _DatabaseDumper, _DatabaseStatusDumper, _CitationDumper,
         _SoftwareDumper, _AuditAuthorDumper, _AuditRevisionDumper,
         _DataUsageDumper, _GrantDumper, _ChemCompDumper,
