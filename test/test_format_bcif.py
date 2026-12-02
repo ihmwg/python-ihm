@@ -1685,6 +1685,30 @@ class Tests(unittest.TestCase):
         self._read_bcif([Block([cat])], {'_foo': h})
         self.assertEqual(h.data, [{'var1': 'test1'}])
 
+    def test_column_no_name(self):
+        """Check that columns with no name are ignored"""
+        named = {'name': 'bar',
+                 'data': {'data': b'\x00\x00\x00\x00',
+                          'encoding': [{'kind': 'ByteArray',
+                                        'type': ihm.format_bcif._Int32}]},
+                 'mask': None}
+        unnamed = {'data': {'data': b'\x05\x06',
+                            'encoding': [{'kind': 'ByteArray',
+                                          'type': ihm.format_bcif._Uint8}]},
+                   'mask': None}
+        for cols in ([named, unnamed], [unnamed, named], [unnamed]):
+            d = {'dataBlocks': [{'categories': [{'name': '_foo',
+                                                 'columns': cols}]}]}
+            h = GenericHandler()
+            unknown = []
+            sys.modules['msgpack'] = MockMsgPack
+            r = ihm.format_bcif.BinaryCifReader(
+                _python_to_msgpack(d), {'_foo': h},
+                unknown_keyword_handler=lambda *args: unknown.append(args))
+            r.read_file()
+            self.assertEqual(h.data, [{'bar': '0'}] if named in cols else [])
+            self.assertEqual(unknown, [])
+
     def test_unknown_keywords_handled(self):
         """Check that unknown keywords are handled if requested"""
         class KeyHandler:
