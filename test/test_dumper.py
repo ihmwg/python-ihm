@@ -262,7 +262,7 @@ _software.citation_id
                   "detailed architecture of a coatomer-related heptameric\n"
                   "module from the nuclear pore complex.",
             journal="Mol Cell Proteomics", volume=13, page_range=(2927, 2943),
-            year=2014,
+            issue=99, year=2014,
             authors=['Shi Y', 'Fernandez-Martinez J', 'Tjioe E', 'Pellarin R',
                      'Kim SJ', 'Williams R', 'Schneidman-Duhovny D', 'Sali A',
                      'Rout MP', 'Chait BT'],
@@ -278,6 +278,7 @@ _citation.id
 _citation.title
 _citation.journal_abbrev
 _citation.journal_volume
+_citation.journal_issue
 _citation.page_first
 _citation.page_last
 _citation.year
@@ -291,7 +292,7 @@ _citation.pdbx_database_id_DOI
 detailed architecture of a coatomer-related heptameric
 module from the nuclear pore complex.
 ;
-'Mol Cell Proteomics' 13 2927 2943 2014 ASTM_X CSD_Y ISSN_Z 25161197
+'Mol Cell Proteomics' 13 99 2927 2943 2014 ASTM_X CSD_Y ISSN_Z 25161197
 10.1074/mcp.M114.041673
 #
 #
@@ -316,7 +317,7 @@ _citation_author.ordinal
         dumper = ihm.dumper._CitationDumper()
         dumper.finalize(system)  # Assign IDs
         out = _get_dumper_output(dumper, system)
-        self.assertIn("'Mol Cell Proteomics' 13 e1637 . 2014 ", out)
+        self.assertIn("'Mol Cell Proteomics' 13 99 e1637 . 2014 ", out)
 
     def test_citation_primary(self):
         """Test CitationDumper with a primary citation"""
@@ -336,6 +337,7 @@ _citation.id
 _citation.title
 _citation.journal_abbrev
 _citation.journal_volume
+_citation.journal_issue
 _citation.page_first
 _citation.page_last
 _citation.year
@@ -344,8 +346,8 @@ _citation.journal_id_CSD
 _citation.journal_id_ISSN
 _citation.pdbx_database_id_PubMed
 _citation.pdbx_database_id_DOI
-primary y2 z2 1 1 . 2015 . . . x2 e
-2 y z 1 1 . 2014 . . . x d
+primary y2 z2 1 . 1 . 2015 . . . x2 e
+2 y z 1 . 1 . 2014 . . . x d
 #
 """)
 

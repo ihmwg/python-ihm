@@ -193,7 +193,7 @@ class _CitationDumper(Dumper):
     def dump_citations(self, citations, writer):
         with writer.loop("_citation",
                          ["id", "title", "journal_abbrev", "journal_volume",
-                          "page_first", "page_last", "year",
+                          "journal_issue", "page_first", "page_last", "year",
                           "journal_id_ASTM", "journal_id_CSD",
                           "journal_id_ISSN",
                           "pdbx_database_id_PubMed",
@@ -205,7 +205,8 @@ class _CitationDumper(Dumper):
                     page_first = c.page_range
                     page_last = None
                 lp.write(id=c._id, title=c.title, journal_abbrev=c.journal,
-                         journal_volume=c.volume, page_first=page_first,
+                         journal_volume=c.volume, journal_issue=c.issue,
+                         page_first=page_first,
                          page_last=page_last, year=c.year,
                          pdbx_database_id_PubMed=c.pmid,
                          pdbx_database_id_DOI=c.doi,

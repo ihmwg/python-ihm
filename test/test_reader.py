@@ -444,6 +444,7 @@ loop_
 _citation.id
 _citation.journal_abbrev
 _citation.journal_volume
+_citation.journal_issue
 _citation.page_first
 _citation.page_last
 _citation.year
@@ -452,9 +453,9 @@ _citation.journal_id_CSD
 _citation.journal_id_ISSN
 _citation.pdbx_database_id_PubMed
 _citation.pdbx_database_id_DOI
-primary 'Mol Cell Proteomics' 9 2943 . 2014 ASTM_X CSD_Y ISSN_Z 1234 .
-3 'Mol Cell Proteomics' 9 2943 2946 2014 . . . 1234 1.2.3.4
-4 'Mol Cell Proteomics' 9 . . 2014 . . . 1234 1.2.3.4
+primary 'Mol Cell Proteomics' 9 42 2943 . 2014 ASTM_X CSD_Y ISSN_Z 1234 .
+3 'Mol Cell Proteomics' 9 . 2943 2946 2014 . . . 1234 1.2.3.4
+4 'Mol Cell Proteomics' 9 . . . 2014 . . . 1234 1.2.3.4
 #
 #
 loop_
@@ -474,6 +475,8 @@ _citation_author.ordinal
             self.assertEqual(citation1.page_range, '2943')
             self.assertEqual(citation1.authors, [])
             self.assertEqual(citation1.pmid, '1234')
+            self.assertEqual(citation1.volume, '9')
+            self.assertEqual(citation1.issue, '42')
             self.assertIsNone(citation1.doi)
             self.assertEqual(citation1.journal_astm, 'ASTM_X')
             self.assertEqual(citation1.journal_csd, 'CSD_Y')
@@ -481,6 +484,7 @@ _citation_author.ordinal
 
             self.assertEqual(citation2._id, '3')
             self.assertFalse(citation2.is_primary)
+            self.assertIsNone(citation2.issue)
             self.assertEqual(citation2.page_range, ('2943', '2946'))
             self.assertEqual(citation2.authors, ['Foo A', 'Bar C'])
             self.assertEqual(citation2.doi, '1.2.3.4')
