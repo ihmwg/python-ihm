@@ -55,7 +55,7 @@ jobs:
         name: sdist
         path: dist
     - name: Build wheels
-      uses: pypa/cibuildwheel@v4.3.5
+      uses: pypa/cibuildwheel@v4.4.0
       with:
         package-dir: dist/${{ needs.sdist.outputs.sdist }}
         output-dir: wheelhouse
