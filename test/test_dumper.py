@@ -262,7 +262,7 @@ _software.citation_id
                   "detailed architecture of a coatomer-related heptameric\n"
                   "module from the nuclear pore complex.",
             journal="Mol Cell Proteomics", volume=13, page_range=(2927, 2943),
-            issue=99, year=2014,
+            issue=99, year=2014, country='US',
             authors=['Shi Y', 'Fernandez-Martinez J', 'Tjioe E', 'Pellarin R',
                      'Kim SJ', 'Williams R', 'Schneidman-Duhovny D', 'Sali A',
                      'Rout MP', 'Chait BT'],
@@ -282,6 +282,7 @@ _citation.journal_issue
 _citation.page_first
 _citation.page_last
 _citation.year
+_citation.country
 _citation.journal_id_ASTM
 _citation.journal_id_CSD
 _citation.journal_id_ISSN
@@ -292,7 +293,7 @@ _citation.pdbx_database_id_DOI
 detailed architecture of a coatomer-related heptameric
 module from the nuclear pore complex.
 ;
-'Mol Cell Proteomics' 13 99 2927 2943 2014 ASTM_X CSD_Y ISSN_Z 25161197
+'Mol Cell Proteomics' 13 99 2927 2943 2014 US ASTM_X CSD_Y ISSN_Z 25161197
 10.1074/mcp.M114.041673
 #
 #
@@ -341,13 +342,14 @@ _citation.journal_issue
 _citation.page_first
 _citation.page_last
 _citation.year
+_citation.country
 _citation.journal_id_ASTM
 _citation.journal_id_CSD
 _citation.journal_id_ISSN
 _citation.pdbx_database_id_PubMed
 _citation.pdbx_database_id_DOI
-primary y2 z2 1 . 1 . 2015 . . . x2 e
-2 y z 1 . 1 . 2014 . . . x d
+primary y2 z2 1 . 1 . 2015 . . . . x2 e
+2 y z 1 . 1 . 2014 . . . . x d
 #
 """)
 

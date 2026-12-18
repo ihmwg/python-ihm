@@ -1167,13 +1167,13 @@ class _CitationHandler(Handler):
     category = '_citation'
 
     def __call__(self, id, title, year, pdbx_database_id_pubmed,
-                 journal_abbrev, journal_volume, journal_issue,
+                 journal_abbrev, journal_volume, journal_issue, country,
                  pdbx_database_id_doi, page_first, page_last, journal_id_astm,
                  journal_id_csd, journal_id_issn):
         s = self.sysr.citations.get_by_id(id)
         s.is_primary = (id == 'primary')
         self.copy_if_present(
-            s, locals(), keys=('title', 'year'),
+            s, locals(), keys=('title', 'year', 'country'),
             mapkeys={'pdbx_database_id_pubmed': 'pmid',
                      'journal_abbrev': 'journal',
                      'journal_volume': 'volume',

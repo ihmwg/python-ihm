@@ -1019,12 +1019,14 @@ class Citation:
        :param str journal_issn: International Standard Serial Number code
               assigned to the journal.
        :param str issue: The journal issue, if applicable.
+       :param str country: The country or region of publication, if applicable,
+              for books or book chapters.
     """
     def __init__(self, pmid, title, journal, volume, page_range, year, authors,
                  doi, is_primary=False, journal_astm=None, journal_csd=None,
-                 journal_issn=None, issue=None):
+                 journal_issn=None, issue=None, country=None):
         self.title, self.journal, self.volume = title, journal, volume
-        self.issue = issue
+        self.issue, self.country = issue, country
         self.page_range, self.year = page_range, year
         self.pmid, self.doi = pmid, doi
         self.authors = authors if authors is not None else []
