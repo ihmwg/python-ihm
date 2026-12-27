@@ -24,6 +24,10 @@ HEAD
     in mmCIF files (or as BinaryCIF strings or floats) now raise a
     ValueError rather than silently wrapping around (previously, any value
     outside of the 32-bit signed int range would be read incorrectly).
+  - Bugfix: strings that contain both single and double quotes, backslashes
+    together with spaces, or tabs, or that start with ``#``, ``;`` or ``$``,
+    are now written correctly to mmCIF files. Previously, some of these files
+    could not be read back in, or the strings were altered.
 
 2.13 - 2026-11-11
 =================
