@@ -29,6 +29,27 @@ def _write_multiline(val, fh):
     fh.write(";\n")
 
 
+def _get_quote(val):
+    """Return the character that can be used to quote the given string,
+       or None if there isn't one. In mmCIF there are no escape characters;
+       instead, a quote ends the string only if followed by whitespace
+       (or by a comment in some readers, such as GEMMI)."""
+    for quote in "'", '"':
+        if quote not in val:
+            return quote
+    for quote in "'", '"':
+        if not any(quote + end in val for end in ' \t#'):
+            return quote
+
+
+def _need_multiline(val):
+    """Return True iff the given value can only be written as a multiline
+       (semicolon-delimited) string"""
+    return (isinstance(val, str)
+            and ('\n' in val or '\r' in val
+                 or ("'" in val and _get_quote(val) is None)))
+
+
 class _LineWriter:
     def __init__(self, writer, line_len=80):
         self.writer = writer
@@ -36,7 +57,7 @@ class _LineWriter:
         self.column = 0
 
     def write(self, val):
-        if isinstance(val, str) and '\n' in val:
+        if _need_multiline(val):
             _write_multiline(val, self.writer.fh)
             self.column = 0
             return
@@ -188,7 +209,7 @@ class CifWriter(_Writer):
 
     def _write(self, category, kwargs):
         for key, val in sorted(kwargs.items(), key=operator.itemgetter(0)):
-            if isinstance(val, str) and '\n' in val:
+            if _need_multiline(val):
                 self.fh.write("%s.%s" % (category, key))
                 _write_multiline(val, self.fh)
             else:
@@ -199,12 +220,12 @@ class CifWriter(_Writer):
     def _repr(self, obj):
         if isinstance(obj, str) and '"' not in obj \
            and "'" not in obj and " " not in obj \
+           and "\t" not in obj \
            and len(obj) > 0 \
-           and not obj.startswith('_') \
-           and not obj.startswith('global_') \
-           and not obj.startswith('[') \
-           and not obj.startswith(']') \
-           and obj[:5] not in ('data_', 'save_', 'loop_', 'stop_', '?', '.'):
+           and obj[0] not in '_[]#;$' \
+           and obj[:7].lower() != 'global_' \
+           and obj[:5].lower() not in ('data_', 'save_', 'loop_', 'stop_',
+                                       '?', '.'):
             return obj
         elif isinstance(obj, float):
             if abs(obj) < 1e-3 and obj != 0.0:
@@ -214,7 +235,8 @@ class CifWriter(_Writer):
         elif isinstance(obj, bool):
             return self._boolmap[obj]
         elif isinstance(obj, str):
-            return repr(obj)
+            quote = _get_quote(obj)
+            return quote + obj + quote
         else:
             return str(obj)
 

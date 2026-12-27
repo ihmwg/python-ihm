@@ -199,6 +199,44 @@ x
             ihm.format.CifWriter._set_line_wrap(True)
         self.assertEqual(fh.getvalue(), "# " + "X" * 85 + '\n')
 
+    def test_write_quoted_round_trip(self):
+        """Test that strings that need quotes can be read back unchanged"""
+        class Handler:
+            not_in_file = omitted = None
+            unknown = ihm.unknown
+
+            def __init__(self):
+                self.data = []
+
+            def __call__(self, foo, bar):
+                self.data.append((foo, bar))
+
+        # The last two cannot be quoted, so must be written as multiline
+        for val in ('C:\\my data\\foo.pdb', '5\'-"foo"', '5\' of 3"x',
+                    '#1', ';foo', 'foo\tbar', 'DATA_foo',
+                    'the 5\' end of "foo" bar', '"foo"\tand \'bar\' baz'):
+            fh = StringIO()
+            writer = ihm.format.CifWriter(fh)
+            with writer.category('_cat') as loc:
+                loc.write(foo=val, bar='x')
+            with writer.loop('_loop', ['foo', 'bar']) as loc:
+                loc.write(foo=val, bar='x')
+                loc.write(foo='y', bar=val)
+            cat, loop = Handler(), Handler()
+            r = ihm.format.CifReader(StringIO(fh.getvalue()),
+                                     {'_cat': cat, '_loop': loop})
+            r.read_file()
+            self.assertEqual(cat.data, [(val, 'x')])
+            self.assertEqual(loop.data, [(val, 'x'), ('y', val)])
+
+    def test_write_carriage_return(self):
+        """Test that strings containing a carriage return are multiline"""
+        fh = StringIO()
+        writer = ihm.format.CifWriter(fh)
+        with writer.category('_cat') as loc:
+            loc.write(foo='a\r b')
+        self.assertEqual(fh.getvalue(), '_cat.foo\n;a\r b\n;\n')
+
     def test_repr(self):
         """Test CifWriter._repr()"""
         w = ihm.format.CifWriter(None)
@@ -237,6 +275,26 @@ x
         # Literal . must be quoted to distinguish from the omitted value
         self.assertEqual(w._repr('.foo'), ".foo")
         self.assertEqual(w._repr('.'), "'.'")
+        # Reserved words are case insensitive
+        self.assertEqual(w._repr('DATA_foo'), "'DATA_foo'")
+        self.assertEqual(w._repr('Global_foo'), "'Global_foo'")
+        # Other characters that cannot start a nonquoted string
+        self.assertEqual(w._repr('#foo'), "'#foo'")
+        self.assertEqual(w._repr(';foo'), "';foo'")
+        self.assertEqual(w._repr('$foo'), "'$foo'")
+        # They are OK elsewhere in a nonquoted string
+        self.assertEqual(w._repr('foo#;$'), "foo#;$")
+        # Tab is whitespace, so must be quoted
+        self.assertEqual(w._repr('foo\tbar'), "'foo\tbar'")
+        # mmCIF has no escape characters, so strings should be written as is
+        self.assertEqual(w._repr('C:\\foo bar'), "'C:\\foo bar'")
+        self.assertEqual(w._repr('foo\u00a0 bar'), "'foo\u00a0 bar'")
+        # If both quotes are present, use one not followed by whitespace
+        self.assertEqual(w._repr('5\'-"foo"'), "'5'-\"foo\"'")
+        self.assertEqual(w._repr('5\' of 3"x'), '"5\' of 3"x"')
+        self.assertEqual(w._repr('a\'#"b'), '"a\'#"b"')
+        if numpy is not None:
+            self.assertEqual(w._repr(numpy.str_('foo bar')), "'foo bar'")
         # Make sure that numpy ints are treated like plain ints,
         # not rendered as "np.int32(42)" or similar
         if numpy is not None:
